@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1840 1500" role="img" aria-labelledby="title desc" style="width:100%;height:auto;display:block">
+  <title id="title">OryxOS P0 记忆写入、确认与撤销治理</title>
+  <desc id="desc">显式记忆命令先区分当前任务状态、长期记忆候选与不可持久化实时事实。候选经 Scope、Policy 和确认后才可发布；读取必须经 MemoryRetriever 返回受限投影并回到 ContextAssembler，不能直连 Prompt。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1e293b" stroke-width="0.5"/></pattern>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#020617" flood-opacity="0.42"/></filter>
+    <marker id="arrow-cyan" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#22d3ee"/></marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#34d399"/></marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#fbbf24"/></marker>
+    <marker id="arrow-rose" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#fb7185"/></marker>
+    <marker id="arrow-violet" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#a78bfa"/></marker>
+    <style>
+      text { font-family:'JetBrains Mono','Noto Sans SC','Microsoft YaHei',sans-serif; }
+      .title { fill:#f8fafc; font-size:27px; font-weight:700; }
+      .subtitle { fill:#94a3b8; font-size:13px; }
+      .region { font-size:13px; font-weight:700; letter-spacing:0.4px; }
+      .node-title { fill:#f8fafc; font-size:15px; font-weight:700; }
+      .node-body { fill:#cbd5e1; font-size:11px; }
+      .small { fill:#cbd5e1; font-size:10px; }
+      .edge { fill:#e2e8f0; font-size:10px; font-weight:600; }
+      .note { fill:#94a3b8; font-size:10px; }
+      .legend { fill:#cbd5e1; font-size:10px; }
+    </style>
+  </defs>
+
+  <rect width="1840" height="1500" fill="#0f172a"/>
+  <rect width="1840" height="1500" fill="url(#grid)"/>
+  <text x="48" y="50" class="title">OryxOS P0：记忆写入、确认与撤销治理</text>
+  <text x="48" y="78" class="subtitle">目标设计：写入不等于归档整段对话；只有满足状态、载荷和 Scope 条件的候选才可在下一轮被读取。</text>
+
+  <!-- regions -->
+  <rect x="40" y="120" width="560" height="1240" rx="18" fill="rgba(8,51,68,0.16)" stroke="#22d3ee" stroke-width="1.2" stroke-dasharray="8,5"/>
+  <rect x="640" y="120" width="560" height="1240" rx="18" fill="rgba(120,53,15,0.14)" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="8,5"/>
+  <rect x="1240" y="120" width="560" height="1240" rx="18" fill="rgba(76,29,149,0.16)" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="8,5"/>
+  <rect x="40" y="120" width="560" height="46" rx="18" fill="rgba(8,51,68,0.58)"/>
+  <rect x="640" y="120" width="560" height="46" rx="18" fill="rgba(120,53,15,0.58)"/>
+  <rect x="1240" y="120" width="560" height="46" rx="18" fill="rgba(76,29,149,0.58)"/>
+  <text x="320" y="150" class="region" fill="#67e8f9" text-anchor="middle">① 受限写入与候选</text>
+  <text x="920" y="150" class="region" fill="#fcd34d" text-anchor="middle">② Policy 分流、确认与拒绝</text>
+  <text x="1520" y="150" class="region" fill="#c4b5fd" text-anchor="middle">③ 生命周期与受限读取</text>
+
+  <!-- arrows behind nodes -->
+  <path d="M320 304V366" fill="none" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#arrow-cyan)"/>
+  <path d="M320 470V526" fill="none" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#arrow-cyan)"/>
+  <path d="M320 622V686" fill="none" stroke="#a78bfa" stroke-width="2.5" marker-end="url(#arrow-violet)"/>
+  <path d="M480 736H730" fill="none" stroke="#a78bfa" stroke-width="2.5" marker-end="url(#arrow-violet)"/>
+  <path d="M840 626V520" fill="none" stroke="#34d399" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+  <path d="M1005 470H1260V345H1385" fill="none" stroke="#34d399" stroke-width="2.6" marker-end="url(#arrow-green)"/>
+  <path d="M840 846V900" fill="none" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#arrow-amber)"/>
+  <path d="M840 1000V1050" fill="none" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#arrow-amber)"/>
+  <path d="M750 1130H700V755H480" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="8,5" marker-end="url(#arrow-amber)"/>
+  <path d="M930 1130H1280V370H1385" fill="none" stroke="#34d399" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+  <path d="M840 1210H1350V1160H1385" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="7,5" marker-end="url(#arrow-rose)"/>
+  <path d="M950 736H1000" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="7,5" marker-end="url(#arrow-rose)"/>
+  <path d="M1520 390V460" fill="none" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <path d="M1520 582V640" fill="none" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <path d="M1520 740V800" fill="none" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <path d="M1655 345H1705V1010H1655" fill="none" stroke="#a78bfa" stroke-width="2.2" marker-end="url(#arrow-violet)"/>
+  <path d="M1385 382H1335V1130H1385" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="7,5" marker-end="url(#arrow-rose)"/>
+  <path d="M1520 1180V1230" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="7,5" marker-end="url(#arrow-rose)"/>
+  <path d="M505 450H555V970H500" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7,5" marker-end="url(#arrow-cyan)"/>
+
+  <!-- write path -->
+  <g filter="url(#shadow)"><rect x="160" y="220" width="320" height="84" rx="24" fill="#0f172a"/><rect x="160" y="220" width="320" height="84" rx="24" fill="rgba(8,51,68,0.46)" stroke="#22d3ee" stroke-width="1.8"/></g>
+  <text x="320" y="254" class="node-title" text-anchor="middle">受限记忆命令</text>
+  <text x="320" y="278" class="node-body" text-anchor="middle">save_memory / remember / forget</text>
+
+  <g filter="url(#shadow)"><rect x="135" y="366" width="370" height="104" rx="10" fill="#0f172a"/><rect x="135" y="366" width="370" height="104" rx="10" fill="rgba(8,51,68,0.42)" stroke="#22d3ee" stroke-width="1.7"/></g>
+  <text x="320" y="401" class="node-title" text-anchor="middle">ToolExecutor + MemoryCommandService</text>
+  <text x="320" y="427" class="node-body" text-anchor="middle">校验 ContextScope、身份、namespace、类型、大小、幂等键</text>
+  <text x="320" y="450" class="node-body" text-anchor="middle">写入来源 runId / tool invocation</text>
+
+  <g filter="url(#shadow)"><rect x="180" y="526" width="280" height="96" rx="10" fill="#0f172a"/><rect x="180" y="526" width="280" height="96" rx="10" fill="rgba(76,29,149,0.36)" stroke="#a78bfa" stroke-width="1.7"/></g>
+  <text x="320" y="562" class="node-title" text-anchor="middle">PROPOSED</text>
+  <text x="320" y="587" class="node-body" text-anchor="middle">命令处理中的内部暂态</text>
+
+  <g filter="url(#shadow)"><rect x="160" y="686" width="320" height="128" rx="10" fill="#0f172a"/><rect x="160" y="686" width="320" height="128" rx="10" fill="rgba(76,29,149,0.42)" stroke="#a78bfa" stroke-width="1.8"/></g>
+  <text x="320" y="722" class="node-title" text-anchor="middle">CANDIDATE + memory_event</text>
+  <text x="320" y="748" class="node-body" text-anchor="middle">候选载荷：Profile / Episode / EXACT_TEXT / 受控引用</text>
+  <text x="320" y="771" class="node-body" text-anchor="middle">默认不可检索；保存 actor、规则、原因、runId</text>
+  <text x="320" y="794" class="note" text-anchor="middle">不存当前任务状态、实时事实或整段输入 ⇒ 回复</text>
+
+  <g filter="url(#shadow)"><rect x="140" y="920" width="360" height="100" rx="10" fill="#0f172a"/><rect x="140" y="920" width="360" height="100" rx="10" fill="rgba(30,41,59,0.52)" stroke="#94a3b8" stroke-width="1.7"/></g>
+  <text x="320" y="956" class="node-title" text-anchor="middle">Task Ledger / Session / Trace</text>
+  <text x="320" y="982" class="node-body" text-anchor="middle">当前任务字段、完整 turn group 与 Tool 审计</text>
+  <text x="320" y="1004" class="note" text-anchor="middle">当前任务信息直接沉淀，不创建长期 MemoryRecord</text>
+  <text x="565" y="885" class="edge" fill="#cbd5e1">当前任务信息：分流，不建长期记忆</text>
+
+  <rect x="126" y="1100" width="388" height="170" rx="12" fill="rgba(30,41,59,0.48)" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="150" y="1133" class="node-title">写入硬边界</text>
+  <text x="150" y="1166" class="node-body">• Agent 不得自选共享 namespace</text>
+  <text x="150" y="1194" class="node-body">• 不得提升为共享事实 / 安全 Policy</text>
+  <text x="150" y="1222" class="node-body">• 无可信 principalId 不建用户私有记忆</text>
+  <text x="150" y="1250" class="note">目标 namespace 与类型由 Scope、Profile、确定性 Policy 推导。</text>
+
+  <!-- policy -->
+  <polygon points="840,626 950,736 840,846 730,736" fill="#0f172a"/>
+  <polygon points="840,626 950,736 840,846 730,736" fill="rgba(120,53,15,0.44)" stroke="#fbbf24" stroke-width="1.8"/>
+  <text x="840" y="730" class="node-title" text-anchor="middle">RiskPolicy</text>
+  <text x="840" y="753" class="node-body" text-anchor="middle">风险与发布分流</text>
+
+  <g filter="url(#shadow)"><rect x="675" y="420" width="330" height="100" rx="10" fill="#0f172a"/><rect x="675" y="420" width="330" height="100" rx="10" fill="rgba(120,53,15,0.32)" stroke="#fbbf24" stroke-width="1.7"/></g>
+  <text x="840" y="455" class="node-title" text-anchor="middle">自动批准条件</text>
+  <text x="840" y="481" class="node-body" text-anchor="middle">私有 Scope、可追溯、无冲突、可撤销、expiresAt</text>
+  <text x="840" y="504" class="node-body" text-anchor="middle">规则启用后才可受限 APPROVED</text>
+  <text x="856" y="610" class="edge" fill="#86efac">符合自动批准条件</text>
+
+  <g filter="url(#shadow)"><rect x="720" y="900" width="240" height="100" rx="10" fill="#0f172a"/><rect x="720" y="900" width="240" height="100" rx="10" fill="rgba(120,53,15,0.32)" stroke="#fbbf24" stroke-width="1.7"/></g>
+  <text x="840" y="936" class="node-title" text-anchor="middle">确认请求</text>
+  <text x="840" y="961" class="node-body" text-anchor="middle">冲突 / 私有转共享：保持 CANDIDATE</text>
+  <text x="856" y="875" class="edge" fill="#fcd34d">需要主体确认</text>
+
+  <polygon points="840,1050 930,1130 840,1210 750,1130" fill="#0f172a"/>
+  <polygon points="840,1050 930,1130 840,1210 750,1130" fill="rgba(120,53,15,0.44)" stroke="#fbbf24" stroke-width="1.8"/>
+  <text x="840" y="1121" class="node-title" text-anchor="middle">主体明确确认？</text>
+  <text x="840" y="1145" class="node-body" text-anchor="middle">remember / forget</text>
+  <text x="840" y="1165" class="node-body" text-anchor="middle">未确认 / 超时</text>
+  <text x="945" y="1118" class="edge" fill="#86efac">remember</text>
+  <text x="856" y="1228" class="edge" fill="#fda4af">forget</text>
+  <text x="710" y="850" class="edge" fill="#fcd34d">未确认 / 超时</text>
+
+  <g filter="url(#shadow)"><rect x="1000" y="674" width="180" height="124" rx="10" fill="#0f172a"/><rect x="1000" y="674" width="180" height="124" rx="10" fill="rgba(136,19,55,0.42)" stroke="#fb7185" stroke-width="1.7"/></g>
+  <text x="1090" y="710" class="node-title" text-anchor="middle">拒绝写入</text>
+  <text x="1090" y="735" class="node-body" text-anchor="middle">转独立发布流</text>
+  <text x="1090" y="758" class="node-body" text-anchor="middle">共享事实、Skill / Policy</text>
+  <text x="1090" y="780" class="node-body" text-anchor="middle">敏感资产</text>
+  <text x="975" y="720" class="edge" fill="#fda4af" text-anchor="middle">拒绝</text>
+
+  <!-- lifecycle and read gate -->
+  <g filter="url(#shadow)"><rect x="1385" y="300" width="270" height="90" rx="10" fill="#0f172a"/><rect x="1385" y="300" width="270" height="90" rx="10" fill="rgba(6,78,59,0.44)" stroke="#34d399" stroke-width="1.9"/></g>
+  <text x="1520" y="336" class="node-title" text-anchor="middle">APPROVED</text>
+  <text x="1520" y="361" class="node-body" text-anchor="middle">status：发布状态；不单独代表可读</text>
+  <text x="1120" y="398" class="edge" fill="#86efac">规则自动批准</text>
+
+  <g filter="url(#shadow)"><rect x="1385" y="460" width="270" height="122" rx="10" fill="#0f172a"/><rect x="1385" y="460" width="270" height="122" rx="10" fill="rgba(6,78,59,0.30)" stroke="#34d399" stroke-width="1.8"/></g>
+  <text x="1520" y="496" class="node-title" text-anchor="middle">读取资格（AND）</text>
+  <text x="1520" y="523" class="node-body" text-anchor="middle">status = APPROVED（发布状态）</text>
+  <text x="1520" y="546" class="node-body" text-anchor="middle">storage_status = READY（载荷 / 投影已一致）</text>
+  <text x="1520" y="569" class="note" text-anchor="middle">未过期 · 未撤销 · Scope / representation 匹配</text>
+
+  <g filter="url(#shadow)"><rect x="1385" y="640" width="270" height="122" rx="10" fill="#0f172a"/><rect x="1385" y="640" width="270" height="122" rx="10" fill="rgba(6,78,59,0.38)" stroke="#34d399" stroke-width="1.8"/></g>
+  <text x="1520" y="676" class="node-title" text-anchor="middle">MemoryRetriever</text>
+  <text x="1520" y="702" class="node-body" text-anchor="middle">先按 task / entity / tag / 关键词匹配</text>
+  <text x="1520" y="723" class="node-body" text-anchor="middle">候选入选后才按需读取 injectionProjection</text>
+  <text x="1520" y="744" class="note" text-anchor="middle">不读取未入选或无权限的完整 Payload</text>
+
+  <g filter="url(#shadow)"><rect x="1385" y="800" width="270" height="100" rx="10" fill="#0f172a"/><rect x="1385" y="800" width="270" height="100" rx="10" fill="rgba(8,51,68,0.42)" stroke="#22d3ee" stroke-width="1.8"/></g>
+  <text x="1520" y="836" class="node-title" text-anchor="middle">ContextAssembler</text>
+  <text x="1520" y="862" class="node-body" text-anchor="middle">与 Session / Ledger 等一起选择；不直连 Prompt</text>
+
+  <g filter="url(#shadow)"><rect x="1385" y="960" width="270" height="100" rx="10" fill="#0f172a"/><rect x="1385" y="960" width="270" height="100" rx="10" fill="rgba(76,29,149,0.34)" stroke="#a78bfa" stroke-width="1.8"/></g>
+  <text x="1520" y="996" class="node-title" text-anchor="middle">SUPERSEDED</text>
+  <text x="1520" y="1022" class="node-body" text-anchor="middle">同 logical memory 的新版本替代</text>
+  <text x="1715" y="690" class="edge" fill="#c4b5fd">新版本</text>
+
+  <g filter="url(#shadow)"><rect x="1385" y="1100" width="270" height="80" rx="10" fill="#0f172a"/><rect x="1385" y="1100" width="270" height="80" rx="10" fill="rgba(136,19,55,0.42)" stroke="#fb7185" stroke-width="1.8"/></g>
+  <text x="1520" y="1133" class="node-title" text-anchor="middle">REVOKED / DELETED</text>
+  <text x="1520" y="1156" class="node-body" text-anchor="middle">先立即逻辑不可读</text>
+  <text x="1350" y="1123" class="edge" fill="#fda4af">revoke / delete</text>
+
+  <g filter="url(#shadow)"><rect x="1385" y="1230" width="270" height="70" rx="10" fill="#0f172a"/><rect x="1385" y="1230" width="270" height="70" rx="10" fill="rgba(136,19,55,0.22)" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="7,5"/></g>
+  <text x="1520" y="1259" class="node-title" text-anchor="middle">异步 Payload 清理</text>
+  <text x="1520" y="1281" class="node-body" text-anchor="middle">不延迟逻辑不可读</text>
+
+  <!-- legend -->
+  <rect x="40" y="1380" width="1760" height="70" rx="12" fill="rgba(15,23,42,0.92)" stroke="#334155" stroke-width="1"/>
+  <line x1="78" y1="1410" x2="130" y2="1410" stroke="#a78bfa" stroke-width="3" marker-end="url(#arrow-violet)"/><text x="146" y="1414" class="legend">候选与生命周期状态</text>
+  <line x1="410" y1="1410" x2="462" y2="1410" stroke="#fbbf24" stroke-width="3" marker-end="url(#arrow-amber)"/><text x="478" y="1414" class="legend">Policy / 确认分流</text>
+  <line x1="735" y1="1410" x2="787" y2="1410" stroke="#34d399" stroke-width="3" marker-end="url(#arrow-green)"/><text x="803" y="1414" class="legend">获准读取路径</text>
+  <line x1="1065" y1="1410" x2="1117" y2="1410" stroke="#fb7185" stroke-width="3" stroke-dasharray="7,5" marker-end="url(#arrow-rose)"/><text x="1133" y="1414" class="legend">拒绝、撤销或异步物理清理；不能作为可读候选</text>
+</svg>

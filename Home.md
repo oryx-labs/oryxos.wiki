@@ -52,3 +52,4 @@ oryxos serve --port 8080
 - [技术方案文档](https://github.com/oryx-labs/oryxos/blob/main/docs/TechnicalSolution.md)
 - [需求分析](https://github.com/oryx-labs/oryxos/blob/main/docs/DemandAnalysis.md)
 - [业界调研](https://github.com/oryx-labs/oryxos/blob/main/docs/IndustryResearch.md)
+- [上下文工程与记忆优化技术方案](ContextAndMemoryTechnicalSolution) — Wiki 阅读副本；以仓库 `docs/ContextAndMemoryTechnicalSolution.md` 为受控源

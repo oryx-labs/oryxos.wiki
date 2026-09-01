@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1840 1710" role="img" aria-labelledby="title desc" style="width:100%;height:auto;display:block">
+  <title id="title">OryxOS P0 一轮请求闭环：Prompt 构建、状态沉淀与下一轮恢复</title>
+  <desc id="desc">从受信任入口创建运行范围，读取受限记忆与工作状态并组装 Prompt；Provider 和受控 Tool 执行后，Session、Trace、Task Ledger 与显式记忆命令分别沉淀。预算不足时仅压缩 Session，再由下一轮重新装配。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1e293b" stroke-width="0.5"/></pattern>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#020617" flood-opacity="0.42"/></filter>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#60a5fa"/></marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#34d399"/></marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#fbbf24"/></marker>
+    <marker id="arrow-rose" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#fb7185"/></marker>
+    <marker id="arrow-violet" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#a78bfa"/></marker>
+    <style>
+      text { font-family:'JetBrains Mono','Noto Sans SC','Microsoft YaHei',sans-serif; }
+      .title { fill:#f8fafc; font-size:27px; font-weight:700; }
+      .subtitle { fill:#94a3b8; font-size:13px; }
+      .lane { font-size:13px; font-weight:700; letter-spacing:0.4px; }
+      .node-title { fill:#f8fafc; font-size:15px; font-weight:700; }
+      .node-body { fill:#cbd5e1; font-size:11px; }
+      .small { fill:#cbd5e1; font-size:10px; }
+      .note { fill:#94a3b8; font-size:10px; }
+      .edge { fill:#e2e8f0; font-size:10px; font-weight:600; }
+      .legend { fill:#cbd5e1; font-size:10px; }
+    </style>
+  </defs>
+
+  <rect width="1840" height="1710" fill="#0f172a"/>
+  <rect width="1840" height="1710" fill="url(#grid)"/>
+  <text x="48" y="50" class="title">OryxOS P0：一轮请求闭环</text>
+  <text x="48" y="78" class="subtitle">Prompt 构建 → Provider / Tool 执行 → 状态沉淀 → 下一轮恢复；目标设计，不表示当前运行时已实现。</text>
+
+  <!-- swimlanes -->
+  <rect x="40" y="120" width="360" height="1180" rx="18" fill="rgba(8,51,68,0.20)" stroke="#22d3ee" stroke-width="1.2" stroke-dasharray="8,5"/>
+  <rect x="430" y="120" width="760" height="1180" rx="18" fill="rgba(6,78,59,0.16)" stroke="#34d399" stroke-width="1.2" stroke-dasharray="8,5"/>
+  <rect x="1220" y="120" width="580" height="1180" rx="18" fill="rgba(120,53,15,0.16)" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="8,5"/>
+  <rect x="40" y="120" width="360" height="46" rx="18" fill="rgba(8,51,68,0.58)"/>
+  <rect x="430" y="120" width="760" height="46" rx="18" fill="rgba(6,78,59,0.58)"/>
+  <rect x="1220" y="120" width="580" height="46" rx="18" fill="rgba(120,53,15,0.58)"/>
+  <text x="220" y="150" class="lane" fill="#67e8f9" text-anchor="middle">① 入口与运行编排</text>
+  <text x="810" y="150" class="lane" fill="#6ee7b7" text-anchor="middle">② 上下文控制面</text>
+  <text x="1510" y="150" class="lane" fill="#fcd34d" text-anchor="middle">③ Provider 与受控 Tool</text>
+  <rect x="40" y="1325" width="1760" height="230" rx="18" fill="rgba(76,29,149,0.13)" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="8,5"/>
+  <rect x="40" y="1325" width="1760" height="46" rx="18" fill="rgba(76,29,149,0.50)"/>
+  <text x="70" y="1355" class="lane" fill="#c4b5fd">④ 本轮收口：状态沉淀与下一轮恢复</text>
+
+  <!-- arrows behind nodes -->
+  <path d="M220 304V374" fill="none" stroke="#60a5fa" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+  <path d="M220 468V534" fill="none" stroke="#60a5fa" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+  <path d="M360 575H470V276H600" fill="none" stroke="#60a5fa" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+  <path d="M760 328V402" fill="none" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <path d="M760 494V552" fill="none" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <path d="M760 678V738" fill="none" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <path d="M760 842V925" fill="none" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <path d="M760 1018V1086" fill="none" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <path d="M920 1128H1200V1168H1280" fill="none" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#arrow-amber)"/>
+  <path d="M1430 1120V1040" fill="none" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#arrow-amber)"/>
+  <path d="M1430 950V910" fill="none" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#arrow-amber)"/>
+  <path d="M1430 750V690" fill="none" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#arrow-amber)"/>
+  <path d="M1515 830H1620" fill="none" stroke="#60a5fa" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <path d="M840 448H995" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="7,5" marker-end="url(#arrow-rose)"/>
+  <path d="M910 966H980" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="7,5" marker-end="url(#arrow-violet)"/>
+  <path d="M1420 600V528" fill="none" stroke="#a78bfa" stroke-width="2.4" marker-end="url(#arrow-violet)"/>
+  <path d="M1420 440V194H760V230" fill="none" stroke="#a78bfa" stroke-width="2.4" stroke-dasharray="8,5" marker-end="url(#arrow-violet)"/>
+  <path d="M364 875H450V615H505" fill="none" stroke="#a78bfa" stroke-width="2.2" stroke-dasharray="8,5" marker-end="url(#arrow-violet)"/>
+  <path d="M1695 870V1360H525V1400" fill="none" stroke="#a78bfa" stroke-width="2.2" stroke-dasharray="8,5" marker-end="url(#arrow-violet)"/>
+  <path d="M950 1455H1030" fill="none" stroke="#a78bfa" stroke-width="2.4" marker-end="url(#arrow-violet)"/>
+  <path d="M1365 1510V1540H470V615H505" fill="none" stroke="#a78bfa" stroke-width="2.2" stroke-dasharray="8,5" marker-end="url(#arrow-violet)"/>
+
+  <!-- entry lane -->
+  <g filter="url(#shadow)"><rect x="90" y="220" width="260" height="84" rx="24" fill="#0f172a"/><rect x="90" y="220" width="260" height="84" rx="24" fill="rgba(8,51,68,0.46)" stroke="#22d3ee" stroke-width="1.8"/></g>
+  <text x="220" y="254" class="node-title" text-anchor="middle">Trigger</text>
+  <text x="220" y="278" class="node-body" text-anchor="middle">CLI / REST / Scheduler</text>
+
+  <g filter="url(#shadow)"><rect x="90" y="374" width="260" height="94" rx="10" fill="#0f172a"/><rect x="90" y="374" width="260" height="94" rx="10" fill="rgba(8,51,68,0.42)" stroke="#22d3ee" stroke-width="1.7"/></g>
+  <text x="220" y="409" class="node-title" text-anchor="middle">AgentService</text>
+  <text x="220" y="434" class="node-body" text-anchor="middle">创建 / 结束 Run；协调 Session</text>
+
+  <g filter="url(#shadow)"><rect x="80" y="534" width="280" height="82" rx="10" fill="#0f172a"/><rect x="80" y="534" width="280" height="82" rx="10" fill="rgba(59,130,246,0.28)" stroke="#60a5fa" stroke-width="1.7"/></g>
+  <text x="220" y="566" class="node-title" text-anchor="middle">ExecutionRun + ContextScope</text>
+  <text x="220" y="590" class="node-body" text-anchor="middle">不可变运行 / 权限信封</text>
+  <text x="415" y="552" class="edge">开始一次装配</text>
+
+  <rect x="76" y="725" width="288" height="320" rx="12" fill="rgba(30,41,59,0.48)" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="100" y="758" class="node-title">本轮候选来源</text>
+  <text x="100" y="790" class="node-body">• 不可变指令、当前请求、Run</text>
+  <text x="100" y="818" class="node-body">• Task Ledger（任务状态）</text>
+  <text x="100" y="846" class="node-body">• Session：滚动摘要 + 最近完整组</text>
+  <text x="100" y="874" class="node-body">• MemoryRetriever：已批准记忆的受限投影</text>
+  <text x="100" y="902" class="node-body">• 授权 Knowledge、Tool schema、本 Run 事实</text>
+  <text x="100" y="936" class="note">记忆先过 APPROVED + READY、Scope、TTL；</text>
+  <text x="100" y="958" class="note">只返回 projection，不读取完整 Payload。</text>
+  <text x="100" y="990" class="note">全部先转为 ContextCandidate；非可信或越 Scope</text>
+  <text x="100" y="1012" class="note">来源不会进入选择。</text>
+
+  <!-- control plane -->
+  <g filter="url(#shadow)"><rect x="600" y="230" width="320" height="98" rx="10" fill="#0f172a"/><rect x="600" y="230" width="320" height="98" rx="10" fill="rgba(6,78,59,0.46)" stroke="#34d399" stroke-width="1.8"/></g>
+  <text x="760" y="266" class="node-title" text-anchor="middle">ContextScenarioResolver</text>
+  <text x="760" y="291" class="node-body" text-anchor="middle">确定 primaryMode + facets；歧义回退 DIRECT_CHAT</text>
+  <text x="958" y="247" class="note">可信输入：入口命令、task / resume、</text>
+  <text x="958" y="268" class="note">Profile / 路由、ToolExecutor 回写标记</text>
+  <text x="958" y="289" class="note">Provider 普通文本不得提升场景权限</text>
+  <text x="958" y="310" class="note">primaryMode=1；facets=0..n；记忆命令走独立支路</text>
+
+  <g filter="url(#shadow)"><rect x="600" y="402" width="240" height="92" rx="10" fill="#0f172a"/><rect x="600" y="402" width="240" height="92" rx="10" fill="rgba(6,78,59,0.42)" stroke="#34d399" stroke-width="1.7"/></g>
+  <text x="720" y="438" class="node-title" text-anchor="middle">ContextBudget</text>
+  <text x="720" y="462" class="node-body" text-anchor="middle">主模式 + Facet 合并预算，扣除 Tool schema</text>
+  <g filter="url(#shadow)"><rect x="995" y="408" width="170" height="78" rx="10" fill="#0f172a"/><rect x="995" y="408" width="170" height="78" rx="10" fill="rgba(136,19,55,0.42)" stroke="#fb7185" stroke-width="1.6"/></g>
+  <text x="1080" y="439" class="node-title" text-anchor="middle">显式失败</text>
+  <text x="1080" y="461" class="small" text-anchor="middle">CONTEXT_MANDATORY_</text>
+  <text x="1080" y="477" class="small" text-anchor="middle">OVER_BUDGET</text>
+  <text x="900" y="428" class="edge" fill="#fda4af">必带内容超限</text>
+
+  <g filter="url(#shadow)"><rect x="505" y="552" width="510" height="126" rx="10" fill="#0f172a"/><rect x="505" y="552" width="510" height="126" rx="10" fill="rgba(6,78,59,0.32)" stroke="#34d399" stroke-width="1.7"/></g>
+  <text x="760" y="588" class="node-title" text-anchor="middle">收集 ContextCandidate</text>
+  <text x="760" y="616" class="node-body" text-anchor="middle">按主模式 + Facet 装载可用来源；记录 sourceRef、版本、时效、Scope、estimatedTokens</text>
+  <text x="760" y="642" class="node-body" text-anchor="middle">知识与实时事实保持外部权威来源，不被复制为 MemoryPayload</text>
+
+  <g filter="url(#shadow)"><rect x="600" y="738" width="320" height="104" rx="10" fill="#0f172a"/><rect x="600" y="738" width="320" height="104" rx="10" fill="rgba(6,78,59,0.42)" stroke="#34d399" stroke-width="1.7"/></g>
+  <text x="760" y="774" class="node-title" text-anchor="middle">硬过滤与策略合并</text>
+  <text x="760" y="799" class="node-body" text-anchor="middle">Scope / 生命周期 / dataClass / TTL</text>
+  <text x="760" y="822" class="node-body" text-anchor="middle">Facet 合并、规范化、排序、projection、槽位淘汰</text>
+
+  <g filter="url(#shadow)"><rect x="610" y="925" width="300" height="93" rx="10" fill="#0f172a"/><rect x="610" y="925" width="300" height="93" rx="10" fill="rgba(59,130,246,0.30)" stroke="#60a5fa" stroke-width="1.8"/></g>
+  <text x="760" y="960" class="node-title" text-anchor="middle">ContextPlan</text>
+  <text x="760" y="984" class="node-body" text-anchor="middle">已选项、顺序、预算、投影、拒绝码</text>
+  <g filter="url(#shadow)"><rect x="980" y="925" width="175" height="93" rx="10" fill="#0f172a"/><rect x="980" y="925" width="175" height="93" rx="10" fill="rgba(76,29,149,0.32)" stroke="#a78bfa" stroke-width="1.6"/></g>
+  <text x="1067" y="960" class="node-title" text-anchor="middle">ContextManifest</text>
+  <text x="1067" y="984" class="node-body" text-anchor="middle">选择 / 拒绝 / 原因</text>
+
+  <g filter="url(#shadow)"><rect x="600" y="1086" width="320" height="84" rx="10" fill="#0f172a"/><rect x="600" y="1086" width="320" height="84" rx="10" fill="rgba(120,53,15,0.30)" stroke="#fbbf24" stroke-width="1.8"/></g>
+  <text x="760" y="1120" class="node-title" text-anchor="middle">PromptBuilder</text>
+  <text x="760" y="1145" class="node-body" text-anchor="middle">只渲染已选 ContextPlan；不得重检索 / 重排序</text>
+
+  <!-- provider lane -->
+  <g filter="url(#shadow)"><rect x="1280" y="1120" width="300" height="96" rx="10" fill="#0f172a"/><rect x="1280" y="1120" width="300" height="96" rx="10" fill="rgba(120,53,15,0.36)" stroke="#fbbf24" stroke-width="1.8"/></g>
+  <text x="1430" y="1156" class="node-title" text-anchor="middle">ProviderRequest</text>
+  <text x="1430" y="1181" class="node-body" text-anchor="middle">system / user / Tool schema 使用结构化槽位</text>
+
+  <g filter="url(#shadow)"><rect x="1280" y="950" width="300" height="90" rx="10" fill="#0f172a"/><rect x="1280" y="950" width="300" height="90" rx="10" fill="rgba(120,53,15,0.36)" stroke="#fbbf24" stroke-width="1.8"/></g>
+  <text x="1430" y="986" class="node-title" text-anchor="middle">Provider / ReActLoop</text>
+  <text x="1430" y="1010" class="node-body" text-anchor="middle">回答或提出受控 Tool 调用</text>
+
+  <polygon points="1430,750 1515,830 1430,910 1345,830" fill="#0f172a"/>
+  <polygon points="1430,750 1515,830 1430,910 1345,830" fill="rgba(120,53,15,0.42)" stroke="#fbbf24" stroke-width="1.8"/>
+  <text x="1430" y="825" class="node-title" text-anchor="middle">需要 Tool？</text>
+  <text x="1540" y="815" class="edge" fill="#93c5fd">否</text>
+  <text x="1450" y="735" class="edge" fill="#fcd34d">是</text>
+
+  <g filter="url(#shadow)"><rect x="1300" y="600" width="240" height="90" rx="10" fill="#0f172a"/><rect x="1300" y="600" width="240" height="90" rx="10" fill="rgba(120,53,15,0.36)" stroke="#fbbf24" stroke-width="1.8"/></g>
+  <text x="1420" y="635" class="node-title" text-anchor="middle">ToolExecutor</text>
+  <text x="1420" y="660" class="node-body" text-anchor="middle">Policy / 授权 / 受控读取</text>
+
+  <g filter="url(#shadow)"><rect x="1300" y="440" width="240" height="88" rx="10" fill="#0f172a"/><rect x="1300" y="440" width="240" height="88" rx="10" fill="rgba(76,29,149,0.34)" stroke="#a78bfa" stroke-width="1.8"/></g>
+  <text x="1420" y="474" class="node-title" text-anchor="middle">本 Run Tool 结果</text>
+  <text x="1420" y="499" class="node-body" text-anchor="middle">最小结构化事实 + 时间</text>
+  <text x="1060" y="184" class="edge" fill="#c4b5fd">下一轮：真实受控结果 + 标记，重新判定 / 装配</text>
+
+  <g filter="url(#shadow)"><rect x="1620" y="790" width="150" height="80" rx="24" fill="#0f172a"/><rect x="1620" y="790" width="150" height="80" rx="24" fill="rgba(59,130,246,0.28)" stroke="#60a5fa" stroke-width="1.6"/></g>
+  <text x="1695" y="824" class="node-title" text-anchor="middle">返回回答</text>
+  <text x="1695" y="847" class="node-body" text-anchor="middle">结束本轮并进入状态收口</text>
+
+  <!-- post-response state settlement -->
+  <g filter="url(#shadow)"><rect x="100" y="1400" width="850" height="110" rx="10" fill="#0f172a"/><rect x="100" y="1400" width="850" height="110" rx="10" fill="rgba(76,29,149,0.30)" stroke="#a78bfa" stroke-width="1.8"/></g>
+  <text x="525" y="1433" class="node-title" text-anchor="middle">本轮状态沉淀：三类状态分开保存</text>
+  <text x="525" y="1458" class="node-body" text-anchor="middle">Session / Trace：原始 turn group、Tool 调用、ContextManifest 与审计</text>
+  <text x="525" y="1481" class="node-body" text-anchor="middle">Task Ledger：仅任务字段的目标、决定、证据、待办和阻塞更新</text>
+  <text x="525" y="1502" class="note" text-anchor="middle">长期记忆：仅显式 save_memory 进入记忆治理；回答不会自动归档</text>
+
+  <g filter="url(#shadow)"><rect x="1030" y="1400" width="670" height="110" rx="10" fill="#0f172a"/><rect x="1030" y="1400" width="670" height="110" rx="10" fill="rgba(76,29,149,0.30)" stroke="#a78bfa" stroke-width="1.8"/></g>
+  <text x="1365" y="1433" class="node-title" text-anchor="middle">SessionCompactor：只在预算不足时压缩</text>
+  <text x="1365" y="1458" class="node-body" text-anchor="middle">压缩最早且已完成的完整 turn group；保留最近完整组和原始来源</text>
+  <text x="1365" y="1481" class="node-body" text-anchor="middle">摘要 + Task Ledger + 已批准记忆在下一轮重新成为候选</text>
+  <text x="920" y="1538" class="edge" fill="#c4b5fd" text-anchor="middle">下一轮：重新收集、过滤、预算选择；压缩不等于写入长期记忆</text>
+
+  <!-- legend -->
+  <rect x="40" y="1590" width="1760" height="70" rx="12" fill="rgba(15,23,42,0.92)" stroke="#334155" stroke-width="1"/>
+  <line x1="78" y1="1620" x2="130" y2="1620" stroke="#34d399" stroke-width="3" marker-end="url(#arrow-green)"/><text x="146" y="1624" class="legend">受控上下文选择主路径</text>
+  <line x1="390" y1="1620" x2="442" y2="1620" stroke="#fbbf24" stroke-width="3" marker-end="url(#arrow-amber)"/><text x="458" y="1624" class="legend">Provider / Tool 交互</text>
+  <line x1="660" y1="1620" x2="712" y2="1620" stroke="#a78bfa" stroke-width="3" stroke-dasharray="8,5" marker-end="url(#arrow-violet)"/><text x="728" y="1624" class="legend">下一轮、状态沉淀与审计回写</text>
+  <line x1="1120" y1="1620" x2="1172" y2="1620" stroke="#fb7185" stroke-width="3" stroke-dasharray="7,5" marker-end="url(#arrow-rose)"/><text x="1188" y="1624" class="legend">显式拒绝 / 失败；不会静默降级安全边界</text>
+</svg>
